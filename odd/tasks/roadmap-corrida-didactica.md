@@ -89,3 +89,86 @@ success criteria, executed against the real app running on the remote host.
 - Rate limiter verified: 35 rapid parse requests → 30x422 + 5x429
   UPSTREAM_RATE_LIMITED (limit 30/min per IP).
 - Tests: 353 passed (18 files), svelte-check 0 errors, locally and on host.
+
+
+### v2 (approved constitution governance, append-only)
+
+- Objective: establish governance for exclusively didactic, live-stream-only agentic development. No real users or production-readiness obligation. Earlier measurements remain historical evidence, not current certification.
+- Proposal marker: APPROVED-IN-CONVERSATION — maintainer approved the constitution proposal and historical-document treatment ("si a todo").
+- This revision adds only the governance unit below. It does not close, reapprove or reorder U1.1–U1.4, M2 or M3. Existing milestones require reconciliation before further execution.
+
+| Milestone | Work unit | Status and readiness |
+|---|---|---|
+| Governance baseline established | [G1 — Current constitution](constitution.md) | See T1–T2 in the linked ODD task for status and evidence; scope approved, documentation only |
+
+- Governing document: [root constitution](../../constitution.md). Its requirement to use ODD tasks also for small changes supersedes the earlier size-based exemption for future work.
+- The local roadmap remains the coordination record; no remote index issue has been created or reconciled in this unit. Apply the Cortex roadmap skill when establishing that index, with an explicit delivery decision rather than inventing an issue reference.
+- Not prioritized: previously unapproved stage outcomes and any additional feature, infrastructure or production-readiness work. No automatic follow-up issues.
+
+
+### v3 (approved verifiable baseline, append-only)
+
+- Proposal marker: APPROVED-IN-CONVERSATION — maintainer accepted the verifiable-baseline proposal with "dale".
+- Objective: distinguish historical records from current evidence and select one justified learning scenario; no application fixes or remote integrations.
+
+| Milestone | Work unit | Status and readiness |
+|---|---|---|
+| Current baseline characterized | [B1 — Verifiable baseline](baseline-verificable.md) | See T1–T3 for current evidence; local dependencies and disposable runtime are prerequisites for functional checks |
+
+- This unit follows governance establishment; it does not complete or approve earlier M1–M3 units. Further behavior changes remain unprioritized until evidence supports a scoped proposal.
+
+
+### v4 (approved learning-first organization, append-only)
+
+- Proposal marker: APPROVED-IN-CONVERSATION — maintainer accepted cluster organization, E1 and preparation of WU1 with "si dale".
+- Objective: teach how Juan directs agentic development at InnIT through coherent cases, not complete a production-readiness checklist. Application work and technical checks occur only during lives; outside-live authorization here covers planning documents only.
+- This revision governs future learning-first sequencing. v1–v3 and their evidence remain historical records; no prior task or milestone is silently closed, revalidated or relabeled. Earlier M2/M3 are not approved by this revision.
+- The off-live baseline is a disclosed antecedent, not a completed live episode. The next live must reconcile current state rather than inherit its results or pretend to discover them for the first time.
+
+#### Cross-cutting domain clusters
+
+| Cluster | Learning question |
+|---|---|
+| C1 — Context and contracts | How do we frame an understandable problem and explicit limits? |
+| C2 — Delegation and control | What do agents execute, and which decisions remain human? |
+| C3 — Verification and acceptance | What evidence supports accepting or rejecting a result? |
+| C4 — Evolution and continuity | How do we preserve decisions and keep unrelated changes separate? |
+
+Clusters classify learning; they are not sequential phases or separate mandatory queues. One unit may span clusters and lives. Epic labels group related outcomes; tasks such as testing and review remain inside their coherent work unit.
+
+#### Approved order and readiness
+
+| Result milestone / epic | Work unit | Readiness and status source |
+|---|---|---|
+| E1 — Accept results through evidence, not appearance | [WU1 — From symptom to contract](wu1-del-sintoma-al-contrato.md) | First prepared case. Plan and live-only tasks are in the linked document. Framing/reproduction may start in a live; implementation awaits reproduction, agreed error contract and narrow edit surfaces. |
+
+E1 is approved as the learning direction, not authorization to execute every possible case. Only WU1 is prepared in detail. The selected case is a missing-budget HTTP response with an export-related error message, previously observed off-live.
+
+#### Not prioritized — no automatic issues or implementation tasks
+
+| Group | Candidate | Condition for considering it |
+|---|---|---|
+| E1 | WU2 — Different checks answer different questions: contrast domain/API evidence with a UI or PDF journey | Choose only after WU1 if it adds a distinct learning outcome; no defect is presumed. |
+| E2 — Direct agents without expanding the problem | WU3 — One change, a defensible scope | Select a real, bounded case from live findings; do not invent a feature to fill the slot. |
+| E3 — Verify limits and recovery | WU4 — Failure of an external dependency | Approve the scenario and real external effects separately; earlier gateway measurements are historical examples only. |
+| E3 — Verify limits and recovery | WU5 — Restore, not merely back up | Define a disposable restoration exercise and expected data before any execution. |
+
+E2/E3 and WU2–WU5 are candidates, not commitments or contribution-ready work. Their identifiers are local planning labels, not remote issue numbers. Earlier infrastructure and scaling ideas remain unprioritized unless explicitly selected for learning.
+
+#### Contribution and closure gates
+
+- Follow root constitution.md and Cortex roadmap/maintainer skills. ODD tasks carry full scope and evidence; this index does not duplicate task completion state.
+- Begin work only when the corresponding decision gates are satisfied and execution is occurring in a live. Plan approval outside a live does not waive this rule.
+- Technical acceptance requires the agreed checks, review and human decision. Didactic closure may preserve an unresolved problem without claiming a verified implementation.
+- At live closing, use the evidence to select or propose the next unit; do not automatically promote candidates or create issues.
+- Local planning preparation: [roadmap planning work unit](roadmap-aprendizaje.md). No remote index, milestone, epic or PR was created by this revision. Creating the Cortex-style living index issue requires a separate publishing decision; until then this local document is the coordination record.
+
+
+### v5 (approved live environment access plan, append-only)
+
+- Proposal marker: APPROVED-IN-CONVERSATION — maintainer chose "Vamos a hacerlo directo a innit-test y levantamos el tunel ssh" and requested written planning.
+- Decision: remote application on innit-test, browser access through SSH forwarding to localhost. No additional public publication, certificate, DNS or Nginx Proxy Manager setup is planned.
+- [Live environment plan](entorno-live.md) records the topology, illustrative tunnel command, unresolved host/port/runtime/data questions and live-only checks. Its P1 planning step is complete; execution tasks remain pending in that document.
+- This is supporting preparation for the existing learning sequence, not a new epic or a mandatory audio dependency for WU1. No remote deployment or technical check was performed by this revision. No current host privacy or readiness is claimed.
+- Live opening order: reconcile the environment and establish private localhost access as needed, then continue WU1. Delimit any actual Whisper/Kokoro requests separately; no email check is included.
+- Earlier revisions and historical host measurements are preserved. This plan does not authorize execution outside a live or create remote issues.

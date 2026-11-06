@@ -1,5 +1,9 @@
 # Constitution técnica — Benchmark v4 (BORRADOR)
 
+> Documento histórico del benchmark. No gobierna el BidCraft actual.
+> La autoridad vigente es [`../constitution.md`](../constitution.md).
+> El contenido original se conserva debajo como registro, no como restricciones actuales.
+
 Estas reglas comparan implementaciones bajo un entorno común sin imponer una arquitectura, árbol de componentes ni firmas de funciones.
 
 ## Entorno común
