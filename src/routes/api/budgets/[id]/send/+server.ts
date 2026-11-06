@@ -32,7 +32,7 @@ const sendLimit = new SenderLimit();
 export const POST: RequestHandler = async ({ request, params }) => {
 	const id = Number(params.id);
 	if (!Number.isInteger(id) || id <= 0) {
-		return notFoundResponse();
+		return notFoundResponse(params.id);
 	}
 	const body = await parseJsonBody(request);
 	if (!body.ok) {

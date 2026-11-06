@@ -18,11 +18,11 @@ function parseId(raw: string): number | null {
 export const GET: RequestHandler = async ({ params }) => {
 	const id = parseId(params.id);
 	if (id === null) {
-		return notFoundResponse();
+		return notFoundResponse(params.id);
 	}
 	const budget = getBudget(id);
 	if (budget === null) {
-		return notFoundResponse();
+		return notFoundResponse(params.id);
 	}
 	return json(budget);
 };
@@ -31,7 +31,7 @@ export const GET: RequestHandler = async ({ params }) => {
 export const PUT: RequestHandler = async ({ params, request }) => {
 	const id = parseId(params.id);
 	if (id === null) {
-		return notFoundResponse();
+		return notFoundResponse(params.id);
 	}
 	const parsed = await parseJsonBody(request);
 	if (!parsed.ok) {
@@ -42,7 +42,7 @@ export const PUT: RequestHandler = async ({ params, request }) => {
 		return json(result.budget);
 	}
 	if (result.reason === 'not_found') {
-		return notFoundResponse();
+		return notFoundResponse(params.id);
 	}
 	return invalidInputResponse(result.code);
 };
@@ -51,7 +51,7 @@ export const PUT: RequestHandler = async ({ params, request }) => {
 export const DELETE: RequestHandler = async ({ params }) => {
 	const id = parseId(params.id);
 	if (id === null || !deleteBudget(id)) {
-		return notFoundResponse();
+		return notFoundResponse(params.id);
 	}
 	return json({ ok: true });
 };

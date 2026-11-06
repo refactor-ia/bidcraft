@@ -8,6 +8,7 @@ import type { ErrorCode } from './validate';
 export const ERROR_MESSAGES: Record<ErrorCode, string> = {
 	NO_ITEMS: 'Agregá al menos un ítem',
 	EXPORT_CLIENT_INVALID: 'Revisá los datos del cliente antes de exportar.',
+	BUDGET_NOT_FOUND: 'El presupuesto solicitado no existe o fue eliminado.',
 	PRES_NUMBER_DUPLICATE:
 		'Ya existe un presupuesto guardado con el número PRES-XXXXXX. Recargá la página para empezar uno nuevo.',
 	CLIENT_NAME_REQUIRED: 'El nombre es obligatorio.',

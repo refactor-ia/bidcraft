@@ -3,9 +3,10 @@
  * bodies resolved through messages.ts (one code = one message) and JSON body
  * parsing.
  *
- * The domain ErrorCode union has no dedicated codes for malformed JSON or
- * missing resources, so those share the generic client-data fallback below
- * (documented deviation).
+ * The domain ErrorCode union has no dedicated codes for malformed JSON, so
+ * badRequestResponse shares the generic client-data fallback below
+ * (documented deviation). Missing budgets report their dedicated
+ * BUDGET_NOT_FOUND code (WU1 decision, Log L4).
  */
 
 import { json } from '@sveltejs/kit';
@@ -23,9 +24,15 @@ export function invalidInputResponse(code: ErrorCode): Response {
 	return errorResponse(code, 422);
 }
 
-/** 404: no budget for the requested id. */
-export function notFoundResponse(): Response {
-	return errorResponse(GENERIC_ERROR_CODE, 404);
+/** 404: no budget for the requested id; dedicated code, never client-data wording.
+ *  The identifier (the requested id, when the caller knows it) is interpolated
+ *  so the client can tell which lookup failed (WU1 finding R3-001). */
+export function notFoundResponse(identifier?: string | number): Response {
+	const message =
+		identifier === undefined
+			? messageFor('BUDGET_NOT_FOUND')
+			: `El presupuesto ${identifier} no existe o fue eliminado.`;
+	return json({ code: 'BUDGET_NOT_FOUND', message }, { status: 404 });
 }
 
 /** 400: the request body is not valid JSON. */
