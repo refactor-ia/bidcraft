@@ -18,3 +18,10 @@ nan-data/
 *.p12
 *.pfx
 secrets/
+
+# macOS filesystem artifacts
+.DS_Store
+._*
+
+# Gentle AI review worktrees
+.review-worktrees/
