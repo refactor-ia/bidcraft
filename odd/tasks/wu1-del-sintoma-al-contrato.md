@@ -16,11 +16,11 @@ required to investigate the HTTP lookup error.
 
 ## Tasks
 
-- T1 [S1, S3] — live opening: reconcile current source and prior evidence; reproduce the missing-budget public response with disposable state; status: pending; commit: none.
-- T2 [S1, S2, S4] — contract decision: agree the expected status, code and message; identify behavior to preserve and narrow allowed edit surfaces; status: pending; commit: none.
-- T3 [S2, S4] — bounded agent implementation: observe a failing public-interface test for the agreed rule, implement the scoped correction and run applicable regression checks; status: pending; commit: none.
-- T4 [S2, S4] — review and QA: Gentle AI reviewers/RDD plus Cortex QA/test; functional checks proportional to the actual affected surface; status: pending; commit: none.
-- T5 [S1–S4] — human decision and live closing: accept technically or close didactically, record evidence and limits, propose rather than automatically create follow-up work; status: pending; commit: none.
+- T1 [S1, S3] — live opening: reconcile current source and prior evidence; reproduce the missing-budget public response with disposable state; done (live 2026-11-06, see L3).
+- T2 [S1, S2, S4] — contract decision: agree the expected status, code and message; identify behavior to preserve and narrow allowed edit surfaces; done (option A, see L4).
+- T3 [S2, S4] — bounded agent implementation: observe a failing public-interface test for the agreed rule, implement the scoped correction and run applicable regression checks; done (RED/GREEN, 355/355, commit 742bf3a).
+- T4 [S2, S4] — review and QA: Gentle AI reviewers/RDD plus Cortex QA/test; functional checks proportional to the actual affected surface; done (approved native review, acknowledged; see L6).
+- T5 [S1–S4] — human decision and live closing: accept technically or close didactically, record evidence and limits, propose rather than automatically create follow-up work; done (accepted live 2026-11-07, see L7).
 
 ## Learning question
 
@@ -83,3 +83,5 @@ If time, tooling or evidence is insufficient, close the live with the reproduced
 - L3 (live 2026-11-06): T1 reproduced in live against the innit-test deployment: created disposable budget id 22 (PRES-990001), GET 200, DELETE 200, then GET returned 404 with `{"code":"EXPORT_CLIENT_INVALID","message":"Revisá los datos del cliente antes de exportar."}`; GET of an invented id reproduced the same body. List returned to empty count; no unrelated writes.
 - L4 (live 2026-11-06): T2 contract decided by maintainer: option A, scoped to the lookup path only. Expected contract: 404 with `{"code":"BUDGET_NOT_FOUND","message":"El presupuesto PRES-XXXXXX no existe o fue eliminado."}` (message interpolates the requested budget number). Validation 422s keep `EXPORT_CLIENT_INVALID`. Broader audit of the generic error code is recorded as a finding only; no automatic task.
 - L5 (live 2026-11-06): Gentle AI review finding R3-001 (CRITICAL, reliability): the implementation shipped a fixed message without the identifier the recorded contract interpolates. Correction accepted: `notFoundResponse(identifier)` interpolates the requested id from the URL (the PRES number of a missing budget is unknowable), message form "El presupuesto <id> no existe o fue eliminado." Callers in `[id]/+server.ts` and `[id]/send/+server.ts` pass the requested id; lookup tests pin the interpolated wording.
+- L6 (live 2026-11-07): Native review completed and approved. First lineage review-c310102e6bfea2a3 ended correction_required on R3-001; bounded 30-line correction applied, committed by amend (742bf3a), provider-directed recover to review-5ef4108ab48db92b (disposition scope_changed, maintainer-approved); successor lineage approved with lenses risk+reliability and its acknowledgement burned. Advisory WARNINGs R1-001 (risk, http.ts 30-35) and R3-001 (reliability, lookup test) are recorded as findings-only for later work; no automatic tasks. Suite 355/355, svelte-check 0 errors throughout.
+- L7 (live 2026-11-07): T5 technical acceptance by maintainer: browser DevTools fetch on the deployed innit-test build returned 404 `{"code":"BUDGET_NOT_FOUND","message":"El presupuesto 9999999 no existe o fue eliminado."}`, matching the agreed contract. Dictation verified by maintainer earlier in the live (L4 environment fix). New UI findings (form keeps loaded client data after deleting the loaded budget; silent stale state instead of an error) recorded as findings-for-WU2, no automatic tasks.

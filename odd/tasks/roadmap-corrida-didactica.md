@@ -144,6 +144,18 @@ Clusters classify learning; they are not sequential phases or separate mandatory
 
 E1 is approved as the learning direction, not authorization to execute every possible case. Only WU1 is prepared in detail. The selected case is a missing-budget HTTP response with an export-related error message, previously observed off-live.
 
+### v6 (approved escalation-session follow-up, append-only)
+
+- Proposal marker: APPROVED-IN-CONVERSATION — maintainer instructed in the live of 2026-11-06: create the follow-up and add it to the roadmap so it serves the learning mission in a later scaling session.
+- WU1 closed its implementation path with BUDGET_NOT_FOUND; the broader audit of `GENERIC_ERROR_CODE` usage is deliberately NOT part of WU1.
+
+| Result milestone / epic | Work unit | Condition and status source |
+|---|---|---|
+| E2 — Direct agents without expanding the problem | WU6 — One error contract, a whole-system audit (opción B de WU1) | Candidate for the future scaling session. Scope: audit every consumer of the generic `EXPORT_CLIENT_INVALID` (badRequestResponse 400, parse.ts:42 SSE, transcribe/speak 503-without-key, NUMBER_ERROR_CODE in budgets.ts:62, otros que la auditoría encuentre), give each a dedicated code in the one-code-one-message map, with the WU1 methodology (sintoma → contrato → RED/GREEN → review) and one human decision per consumed contract. Tracked in issue #2 plus the advisory WARNINGs of issue #1. |
+
+- WU6 is a candidate, not a commitment: it is selected and scoped by the maintainer at a live closing; identifiers stay local planning labels plus their issue numbers.
+- This revision changes no earlier statuses; v1–v5 records remain historical evidence.
+
 #### Not prioritized — no automatic issues or implementation tasks
 
 | Group | Candidate | Condition for considering it |
