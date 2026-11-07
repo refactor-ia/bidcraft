@@ -20,3 +20,4 @@ Selected in live 2026-11-07 from a finding observed by the maintainer.
 ## Log
 
 - L1: Maintainer selected WU2 in live 2026-11-07 after WU1 closed; chose option 1 (empty form) with a prior hard warning (S1).
+- L2: Slice boundary: WU1 + docs reached ~440 committed lines on feat/budget-not-found. WU2's commit ac95eb1 is its own review candidate (base: b339723), kept separate from the WU1 review which already burned on 742bf3a.
