@@ -10,15 +10,18 @@ Selected in live 2026-11-07 from a finding observed by the maintainer.
 - S3: Deleting a budget that is NOT the one loaded in the form must not touch the form.
 - S4: Finding this fixes (observed live 2026-11-06 by maintainer): `handleBudgetDeleted` (`src/routes/+page.svelte:664`) only shows the success toast; the loaded form keeps stale client data with `savedBudgetId` pointing at the deleted row, silently. No error was surfaced.
 - S5: Scope: UI journey only. No API change; `BUDGET_NOT_FOUND` stays as the server-side safety net. No error-system rewrite.
+- S6: Maintainer decision live 2026-11-07 (option 1, verbatim intent): after a confirmed deletion, the budget picker must explicitly show that the budget no longer exists — a positive post-delete notice naming the deleted budget (e.g. "Presupuesto PRES-XXXXXX eliminado."), not silent list refresh, and not a persisted phantom state across reloads.
 
 ## Tasks
 
 - T1 [S1–S5] — RED test: a failing component/route-level test demonstrating the stale-form behavior per this spec.
 - T2 [S1–S5] — implement: pre-delete confirmation when the target is the loaded budget; full form reset after confirmed deletion; success toast retained.
 - T3 [S1–S5] — regression suite + svelte-check green; no other behavior changes.
+- T4 [S6] — RED test then implement the explicit post-delete notice in the picker (names the deleted budget), per L4.
 
 ## Log
 
 - L1: Maintainer selected WU2 in live 2026-11-07 after WU1 closed; chose option 1 (empty form) with a prior hard warning (S1).
+- L4 (live 2026-11-07): QA criteria collision surfaced: reload after delete cannot 404 because nothing persists the deleted id; maintainer chose option 1 — explicit post-delete notice in the picker (S6, T4) — over persisted phantom state, which was rejected as recreating the dead state WU2 removes.
 - L2: Slice boundary: WU1 + docs reached ~440 committed lines on feat/budget-not-found. WU2's commit ac95eb1 is its own review candidate (base: b339723), kept separate from the WU1 review which already burned on 742bf3a.
 - L3: TDD evidence (worker, observed by parent): RED 6 failed -> GREEN 6 passed; full suite 361/361; svelte-check 0. Native review review-212883eed8dc37c6 approved with lenses risk+reliability, acknowledgement burned; one advisory WARNING R3-1 (reliability, page.test.ts: pure-function coverage because no DOM test environment is installed; a future jsdom/testing-library addition should convert it into a mounted-component test) recorded as a finding only, no task. Maintainer decided not to deploy to innit-test yet; deployment is deferred to live closing or later.

@@ -18,10 +18,19 @@
 			? `${row} ${DELETE_LOADED_BUDGET_CONFIRM}`
 			: `${row} Esta acción no se puede deshacer.`;
 	}
+
+	/** WU2/S6: positive post-delete notice. A confirmed deletion has to SAY the
+	 *  budget is gone and name it — a list that only refreshes reads as if the
+	 *  row never existed. `deleted` is the budget the server confirmed removed,
+	 *  or null when nothing was deleted (cancelled confirmation, failed
+	 *  request): then there is nothing to announce. */
+	export function deleteNoticeFor(deleted: BudgetRow | null): string | null {
+		return deleted === null ? null : `Presupuesto ${deleted.number} eliminado.`;
+	}
 </script>
 
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 	import { ApiError, deleteBudget, listBudgets, type Budget } from '$lib/client/api';
 	import { motionDuration } from '$lib/motion';
 	import { fly } from 'svelte/transition';
@@ -47,6 +56,23 @@
 	/** True while a list request is in flight; focus re-fetches are skipped
 	 *  instead of queued so returning to the tab never piles up requests. */
 	let refreshing = $state(false);
+	/** WU2/S6: positive notice naming the budget a confirmed delete removed.
+	 *  Transient like the page's save-side confirmations: it auto-clears and any
+	 *  newer action (a refresh, a load, another delete) supersedes it. */
+	let noticeText = $state<string | null>(null);
+	let noticeTimer: ReturnType<typeof setTimeout> | undefined;
+	const NOTICE_MS = 2_600;
+
+	function clearNotice(): void {
+		clearTimeout(noticeTimer);
+		noticeText = null;
+	}
+
+	function showNotice(text: string): void {
+		noticeText = text;
+		clearTimeout(noticeTimer);
+		noticeTimer = setTimeout(() => (noticeText = null), NOTICE_MS);
+	}
 
 	const selected = $derived(budgets.find((budget) => String(budget.id) === selectedId) ?? null);
 
@@ -68,6 +94,8 @@
 		try {
 			budgets = await listBudgets();
 			listError = null;
+			// A fresh list supersedes the notice about a row deleted earlier.
+			clearNotice();
 			// Keep the selection only when it still points at a real budget.
 			if (!budgets.some((budget) => String(budget.id) === selectedId)) {
 				selectedId = '';
@@ -92,12 +120,15 @@
 		// row is the one loaded in the form the text also warns that the whole
 		// form goes with it (WU2/S2).
 		const confirmed = confirm(deleteConfirmMessageFor(budget, loadedId));
+		// A newer attempt supersedes whatever the previous one announced.
+		clearNotice();
 		if (!confirmed) return;
 		deleting = true;
+		let deleted: Budget | null = null;
 		try {
 			await deleteBudget(budget.id);
+			deleted = budget;
 			await refreshAsync();
-			ondelete?.(budget);
 		} catch (error) {
 			// 404 means another session (or tab) deleted it first: say so instead
 			// of the generic failure, then refresh to drop the stale option.
@@ -109,10 +140,21 @@
 		} finally {
 			deleting = false;
 		}
+		// WU2/S6: announce the row that no longer exists instead of leaving only a
+		// refreshed list. A cancelled confirmation or a failed request deleted
+		// nothing, so deleteNoticeFor returns null and nothing is shown.
+		const notice = deleteNoticeFor(deleted);
+		if (notice === null) return;
+		showNotice(notice);
+		ondelete?.(budget);
 	}
 
 	function handleLoad(): void {
-		if (selected !== null) onload(selected);
+		if (selected !== null) {
+			// Loading another budget is a newer action: drop a stale delete notice.
+			clearNotice();
+			onload(selected);
+		}
 	}
 
 	onMount(() => {
@@ -126,6 +168,8 @@
 		window.addEventListener('focus', handleFocus);
 		return () => window.removeEventListener('focus', handleFocus);
 	});
+
+	onDestroy(() => clearTimeout(noticeTimer));
 </script>
 
 <div class="space-y-4">
@@ -143,7 +187,7 @@
 			{/each}
 		</select>
 	</div>
-	<!-- Reserved slot: the error never shifts the buttons below. -->
+	<!-- Reserved slot: a status never shifts the buttons below. -->
 	<div class="min-h-5">
 		{#if listError !== null}
 			<p
@@ -153,6 +197,15 @@
 				in:fly={{ y: 4, duration: motionDuration(200) }}
 			>
 				{listError}
+			</p>
+		{:else if noticeText !== null}
+			<p
+				id="saved-budgets-notice"
+				class="text-sm text-accent"
+				role="status"
+				in:fly={{ y: 4, duration: motionDuration(200) }}
+			>
+				{noticeText}
 			</p>
 		{/if}
 	</div>

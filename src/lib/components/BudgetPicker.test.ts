@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Budget } from '$lib/client/api';
-import { deleteConfirmMessageFor, DELETE_LOADED_BUDGET_CONFIRM } from './BudgetPicker.svelte';
+import {
+	deleteConfirmMessageFor,
+	deleteNoticeFor,
+	DELETE_LOADED_BUDGET_CONFIRM
+} from './BudgetPicker.svelte';
 
 /**
  * WU2 (odd/tasks/wu2-form-after-delete.md, S1/S2/S3): before deleting the
@@ -52,5 +56,25 @@ describe('delete confirmation for the loaded budget', () => {
 			'¿Eliminar el presupuesto PRES-000007 de Ada Lovelace? Esta acción no se puede deshacer.'
 		);
 		expect(message).not.toContain('Si lo borrás');
+	});
+});
+
+/**
+ * WU2/S6 (L4, maintainer option 1): a confirmed deletion is announced in the
+ * picker naming the budget that no longer exists. A list that only refreshes
+ * silently reads as if the row never existed.
+ */
+describe('post-delete notice', () => {
+	it('names the deleted budget once the deletion is confirmed', () => {
+		const notice = deleteNoticeFor(loaded);
+
+		expect(notice).toBe('Presupuesto PRES-000007 eliminado.');
+		expect(notice).toContain('PRES-000007');
+	});
+
+	it('shows no notice when the confirmation is cancelled', () => {
+		// A cancelled confirmation deletes nothing, so there is nothing to
+		// announce.
+		expect(deleteNoticeFor(null)).toBeNull();
 	});
 });
