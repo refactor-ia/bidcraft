@@ -1,0 +1,22 @@
+# WU2 — The form after deleting the loaded budget
+
+Epic E1: contrast domain/API evidence with a UI journey. Clusters C1/C3/C4.
+Selected in live 2026-11-07 from a finding observed by the maintainer.
+
+## Specs
+
+- S1: Decision of the maintainer, verbatim: "Yo te diría que me gusta mas la 1 con un mensaje duro de que si borra cagó .... el usuario tiene la capacidad, con un aviso previo, de tomar una decisión como esta."
+- S2: Behavior to implement: when the user deletes **the budget currently loaded in the form**, the UI warns BEFORE deleting (hard confirmation naming the consequence), and after a confirmed deletion the **entire form resets to empty** (client fields, items, `savedBudgetId`, dirty state). The deletion itself keeps returning success.
+- S3: Deleting a budget that is NOT the one loaded in the form must not touch the form.
+- S4: Finding this fixes (observed live 2026-11-06 by maintainer): `handleBudgetDeleted` (`src/routes/+page.svelte:664`) only shows the success toast; the loaded form keeps stale client data with `savedBudgetId` pointing at the deleted row, silently. No error was surfaced.
+- S5: Scope: UI journey only. No API change; `BUDGET_NOT_FOUND` stays as the server-side safety net. No error-system rewrite.
+
+## Tasks
+
+- T1 [S1–S5] — RED test: a failing component/route-level test demonstrating the stale-form behavior per this spec.
+- T2 [S1–S5] — implement: pre-delete confirmation when the target is the loaded budget; full form reset after confirmed deletion; success toast retained.
+- T3 [S1–S5] — regression suite + svelte-check green; no other behavior changes.
+
+## Log
+
+- L1: Maintainer selected WU2 in live 2026-11-07 after WU1 closed; chose option 1 (empty form) with a prior hard warning (S1).

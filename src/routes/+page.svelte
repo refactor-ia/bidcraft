@@ -1,3 +1,37 @@
+<script module lang="ts">
+	// Aliased: the instance script imports the same type in its own scope.
+	import type { BudgetItem as FormItem } from '$lib/domain/validate';
+
+	/** The form state a confirmed delete can reset (WU2/S2). */
+	export interface FormSnapshot {
+		clientName: string;
+		clientEmail: string;
+		clientAddress: string;
+		clientRut: string;
+		items: FormItem[];
+		rowKeys: number[];
+		savedBudgetId: number | null;
+	}
+
+	/** Form after a confirmed delete of `deletedId`. Deleting the budget the
+	 *  form was loaded from (WU2/S2/S4) wipes everything — including
+	 *  savedBudgetId, because the row no longer exists and a kept id would
+	 *  silently update a ghost. Any other deletion returns the SAME snapshot
+	 *  untouched (S3). */
+	export function formAfterDelete(form: FormSnapshot, deletedId: number): FormSnapshot {
+		if (form.savedBudgetId === null || form.savedBudgetId !== deletedId) return form;
+		return {
+			clientName: '',
+			clientEmail: '',
+			clientAddress: '',
+			clientRut: '',
+			items: [],
+			rowKeys: [],
+			savedBudgetId: null
+		};
+	}
+</script>
+
 <script lang="ts">
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import { fly } from 'svelte/transition';
@@ -660,9 +694,58 @@
 		exportFlow.dispose();
 	});
 
-	/** Feedback for a confirmed delete from the picker (shared save slot). */
-	function handleBudgetDeleted(): void {
+	/** Feedback for a confirmed delete from the picker (shared save slot).
+	 *  WU2/S2: when the deleted row is the budget this form was loaded from, the
+	 *  ENTIRE form is reset — S4's stale state (another client's data with
+	 *  savedBudgetId pointing at a deleted row) is exactly what this removes.
+	 *  Any other deletion leaves the form untouched (S3). */
+	function handleBudgetDeleted(budget: Budget): void {
+		const current = currentFormSnapshot();
+		const next = formAfterDelete(current, budget.id);
+		if (next !== current) resetForm(next);
 		showSaveSuccess('Presupuesto eliminado.');
+	}
+
+	/** The fields formAfterDelete works on, read from the live runes. */
+	function currentFormSnapshot(): FormSnapshot {
+		return { clientName, clientEmail, clientAddress, clientRut, items, rowKeys, savedBudgetId };
+	}
+
+	/** Applies a cleared snapshot: client data, items and row keys go away, the
+	 *  form is unsaved again (savedBudgetId null, snapshot matching the empty
+	 *  payload so nothing is dirty), and every piece of state that described
+	 *  the wiped data (touched errors, item drafts, send/export feedback) is
+	 *  reset with it. */
+	function resetForm(next: FormSnapshot): void {
+		clientName = next.clientName;
+		clientEmail = next.clientEmail;
+		clientAddress = next.clientAddress;
+		clientRut = next.clientRut;
+		items = next.items;
+		rowKeys = next.rowKeys;
+		savedBudgetId = next.savedBudgetId;
+		// Next save creates a fresh row, so the empty form is what SQLite would
+		// hold: the dirty flag must be false, not stuck on the old data.
+		savedSnapshot = JSON.stringify(buildPayload());
+		nameTouched = false;
+		emailTouched = false;
+		addressTouched = false;
+		rutTouched = false;
+		itemDescription = '';
+		itemQuantity = '';
+		itemUnitPrice = '';
+		itemAttempted = false;
+		descriptionTouched = false;
+		quantityTouched = false;
+		priceTouched = false;
+		sendTouched = false;
+		sendDraft = '';
+		sendPhase = 'idle';
+		sendText = '';
+		saveErrorText = null;
+		// The parse panel's status line described the loaded form too.
+		parsePanel?.resetStatus();
+		exportFlow.notifyBudgetChanged();
 	}
 
 	const exportBusy = $derived(exportPhase === 'preparing');
@@ -1072,7 +1155,12 @@
 					{/if}
 				</div>
 				<div class="mt-6">
-					<BudgetPicker bind:this={picker} onload={handleLoadBudget} ondelete={handleBudgetDeleted} />
+					<BudgetPicker
+						bind:this={picker}
+						onload={handleLoadBudget}
+						ondelete={handleBudgetDeleted}
+						loadedId={savedBudgetId}
+					/>
 				</div>
 			</section>
 		</aside>

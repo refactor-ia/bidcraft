@@ -1,3 +1,25 @@
+<script module lang="ts">
+	// Aliased: the instance script imports the same type in its own scope.
+	import type { Budget as BudgetRow } from '$lib/client/api';
+
+	/** WU2/S2: hard warning shown BEFORE deleting the budget that is loaded in
+	 *  the form. It names the consequence — everything the user built is lost —
+	 *  instead of only confirming the row, because the deletion cannot be
+	 *  undone. Voice matches the rest of the UI (voseo). */
+	export const DELETE_LOADED_BUDGET_CONFIRM =
+		'Si lo borrás, se te va todo lo que está cargado en el formulario: cliente, ítems y totales. Esta acción no se puede deshacer.';
+
+	/** Confirmation text for a delete of `budget`. The hard warning is reserved
+	 *  for the budget the form currently holds (WU2/S2); deleting any other row
+	 *  keeps the generic confirmation that names number and client (S3). */
+	export function deleteConfirmMessageFor(budget: BudgetRow, loadedId: number | null): string {
+		const row = `¿Eliminar el presupuesto ${budget.number} de ${budget.clientName}?`;
+		return loadedId !== null && budget.id === loadedId
+			? `${row} ${DELETE_LOADED_BUDGET_CONFIRM}`
+			: `${row} Esta acción no se puede deshacer.`;
+	}
+</script>
+
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { ApiError, deleteBudget, listBudgets, type Budget } from '$lib/client/api';
@@ -7,11 +29,16 @@
 	interface Props {
 		/** Called with the chosen budget when the user presses Cargar. */
 		onload: (budget: Budget) => void;
-		/** Called after a successful delete so the parent can give feedback. */
+		/** Called after a successful delete so the parent can give feedback and,
+		 *  when the row was the loaded one, reset the form. */
 		ondelete?: (budget: Budget) => void;
+		/** Id of the budget currently loaded in the parent form (null when the
+		 *  form is not backed by a saved row). Drives the harder pre-delete
+		 *  confirmation. */
+		loadedId?: number | null;
 	}
 
-	let { onload, ondelete }: Props = $props();
+	let { onload, ondelete, loadedId = null }: Props = $props();
 
 	let budgets = $state<Budget[]>([]);
 	let selectedId = $state('');
@@ -61,10 +88,10 @@
 		const budget = selected;
 		if (budget === null || deleting) return;
 		// Destructive action: explicit confirmation with number and client, so
-		// a mis-selected row is recoverable before the data is gone.
-		const confirmed = confirm(
-			`¿Eliminar el presupuesto ${budget.number} de ${budget.clientName}? Esta acción no se puede deshacer.`
-		);
+		// a mis-selected row is recoverable before the data is gone. When the
+		// row is the one loaded in the form the text also warns that the whole
+		// form goes with it (WU2/S2).
+		const confirmed = confirm(deleteConfirmMessageFor(budget, loadedId));
 		if (!confirmed) return;
 		deleting = true;
 		try {
