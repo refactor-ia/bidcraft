@@ -156,6 +156,19 @@ E1 is approved as the learning direction, not authorization to execute every pos
 - WU6 is a candidate, not a commitment: it is selected and scoped by the maintainer at a live closing; identifiers stay local planning labels plus their issue numbers.
 - This revision changes no earlier statuses; v1–v5 records remain historical evidence.
 
+### v7 (append-only, live 2026-11-07 findings)
+
+- Proposal marker: APPROVED-IN-CONVERSATION — maintainer QA'd WU1/WU2 live and provided a new finding; asked to fit it into the roadmap.
+- WU1 and WU2 are no longer candidates: both were implemented, reviewed and maintainer-accepted in live.
+
+#### First concrete case for WU3 (E2 — one change, a defensible scope)
+
+| Candidate case | Finding | Condition |
+|---|---|---|
+| WU3 — Items table UX: add-item form accessibility | The "Agregar ítem" form renders below the loaded items; with long budgets (≈50 rows) every new item requires scrolling to the bottom (issue #3, maintainer report). | WU3's condition is already satisfied: this is a real, bounded case from live findings. Implementation waits for maintainer selection and scope decision (sticky vs. relocation) at a live, with the same test-first + review methodology. |
+
+- This revision claims no other unit and creates no implementation tasks automatically. Issue #3 tracks the finding.
+
 #### Not prioritized — no automatic issues or implementation tasks
 
 | Group | Candidate | Condition for considering it |
