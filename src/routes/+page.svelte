@@ -253,7 +253,10 @@
 		quantityTouched = false;
 		priceTouched = false;
 		addDialogOpen = nextAddDialogOpen(addDialogOpen, 'submit', true); // valid submit closes
-		addFabEl?.focus();
+		// R3-001: focus AFTER the dialog unmounts — a synchronous focus blurs
+		// the still-mounted input, re-firing its onblur and re-tainting the
+		// freshly reset descriptionTouched.
+		setTimeout(() => addFabEl?.focus(), 0);
 		showToast('Ítem agregado');
 	}
 
