@@ -161,20 +161,16 @@ E1 is approved as the learning direction, not authorization to execute every pos
 - Proposal marker: APPROVED-IN-CONVERSATION — maintainer QA'd WU1/WU2 live and provided a new finding; asked to fit it into the roadmap.
 - WU1 and WU2 are no longer candidates: both were implemented, reviewed and maintainer-accepted in live.
 
-#### First concrete case for WU3 (E2 — one change, a defensible scope)
+#### WU3 — implemented, reviewed and maintainer-accepted in live (2026-12-04)
 
-| Candidate case | Finding | Condition |
-|---|---|---|
-| WU3 — Items table UX: add-item form accessibility | The "Agregar ítem" form renders below the loaded items; with long budgets (≈50 rows) every new item requires scrolling to the bottom (issue #3, maintainer report). | WU3's condition is already satisfied: this is a real, bounded case from live findings. Implementation waits for maintainer selection and scope decision (sticky vs. relocation) at a live, with the same test-first + review methodology. |
-
-- This revision claims no other unit and creates no implementation tasks automatically. Issue #3 tracks the finding.
+Issue #3 resolved: the add-item form now lives in a native dialog opened from a floating button (maintainer chose the floating option over sticky/relocation). TDD: RED 3 -> GREEN; suite 366/366; svelte-check 0. Native review review-f3908b582459a373 (readability+reliability) found one CRITICAL (R3-001, focus-blur re-taint) fixed in a bounded correction and validated; acknowledgement burned. Six advisory findings recorded in odd/tasks/wu3-add-item-ux.md (L5) — including the non-modal dialog (no showModal()) and the absence of DOM-level tests — as follow-up candidates only, no automatic tasks. WU3 leaves the "not prioritized" table below.
 
 #### Not prioritized — no automatic issues or implementation tasks
 
 | Group | Candidate | Condition for considering it |
 |---|---|---|
 | E1 | WU2 — Different checks answer different questions: contrast domain/API evidence with a UI or PDF journey | Choose only after WU1 if it adds a distinct learning outcome; no defect is presumed. |
-| E2 — Direct agents without expanding the problem | WU3 — One change, a defensible scope | Select a real, bounded case from live findings; do not invent a feature to fill the slot. |
+
 | E3 — Verify limits and recovery | WU4 — Failure of an external dependency | Approve the scenario and real external effects separately; earlier gateway measurements are historical examples only. |
 | E3 — Verify limits and recovery | WU5 — Restore, not merely back up | Define a disposable restoration exercise and expected data before any execution. |
 
