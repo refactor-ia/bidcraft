@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formAfterDelete, type FormSnapshot } from './+page.svelte';
+import { formAfterDelete, nextAddDialogOpen, type FormSnapshot } from './+page.svelte';
 
 /**
  * WU2 (odd/tasks/wu2-form-after-delete.md, S2/S3): deleting the budget that is
@@ -60,5 +60,27 @@ describe('form after deleting the loaded budget', () => {
 		expect(next).toBe(form);
 		expect(next.clientName).toBe('Ada Lovelace');
 		expect(next.items).toHaveLength(2);
+	});
+});
+
+/**
+ * WU3 (odd/tasks/wu3-add-item-ux.md, S2/S3): the add-item form lives in a
+ * dialog opened from a floating button. The dialog's open/close logic is a
+ * page-owned decision: it opens from the floating button, closes on explicit
+ * dismissal, closes only after a VALID submission appended an item, and stays
+ * open on an invalid submission so the inline field errors stay visible.
+ */
+describe('add-item dialog open state', () => {
+	it('opens on the floating button and closes on explicit dismissal', () => {
+		expect(nextAddDialogOpen(false, 'open', false)).toBe(true);
+		expect(nextAddDialogOpen(true, 'close', false)).toBe(false);
+	});
+
+	it('closes after a valid submission appended the item', () => {
+		expect(nextAddDialogOpen(true, 'submit', true)).toBe(false);
+	});
+
+	it('stays open after an invalid submission so field errors remain visible', () => {
+		expect(nextAddDialogOpen(true, 'submit', false)).toBe(true);
 	});
 });

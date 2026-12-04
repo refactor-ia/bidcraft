@@ -30,6 +30,17 @@
 			savedBudgetId: null
 		};
 	}
+	export function nextAddDialogOpen(
+		open: boolean,
+		action: 'open' | 'close' | 'submit',
+		appended: boolean
+	): boolean {
+		// WU3/S3: a valid submission appended the item, so the dialog closes;
+		// an invalid one stays open so the inline field errors stay visible.
+		if (action === 'open') return true;
+		if (action === 'close') return false;
+		return open && !appended;
+	}
 </script>
 
 <script lang="ts">
@@ -132,6 +143,10 @@
 	let priceTouched = $state(false);
 	let descriptionInput = $state<HTMLInputElement>();
 	let addShakeKey = $state(0);
+	// WU3: the add-item form lives in a <dialog> opened from a floating
+	// button, so it is reachable without scrolling past the loaded rows.
+	let addDialogOpen = $state(false);
+	let addFabEl: HTMLButtonElement | null = $state(null);
 
 	// --- Reward layer: toast, confetti, copy-to-clipboard -------------------
 
@@ -201,6 +216,17 @@
 	);
 	const itemLimitMessage = $derived(messageFor(validateItemLimit(items.length)));
 
+	function openAddDialog(): void {
+		addDialogOpen = nextAddDialogOpen(addDialogOpen, 'open', false);
+		// Native <dialog> handles focus trapping; focus the first field once open.
+		setTimeout(() => descriptionInput?.focus(), 0);
+	}
+
+	function closeAddDialog(): void {
+		addDialogOpen = nextAddDialogOpen(addDialogOpen, 'close', false);
+		addFabEl?.focus(); // S5: return focus to the floating button
+	}
+
 	function handleAddItem(): void {
 		itemAttempted = true;
 		if (validateItemLimit(items.length) !== null) return;
@@ -226,7 +252,8 @@
 		descriptionTouched = false;
 		quantityTouched = false;
 		priceTouched = false;
-		descriptionInput?.focus(); // keep a usable field focused after the row enters (INV-07)
+		addDialogOpen = nextAddDialogOpen(addDialogOpen, 'submit', true); // valid submit closes
+		addFabEl?.focus();
 		showToast('Ítem agregado');
 	}
 
@@ -912,61 +939,11 @@
 				</div>
 				<ItemsTable items={rows} onremove={handleRemoveItem} loading={parseBusy} />
 
-				<form
-					class="mt-5 rounded-[var(--radius-main)] border border-dashed border-line bg-bg p-4"
-					aria-labelledby="add-heading"
-					onsubmit={(event) => {
-						event.preventDefault();
-						handleAddItem();
-					}}
-				>
-					<h3 id="add-heading" class="eyebrow mb-3">Agregar ítem</h3>
-					<div class="grid gap-x-3 sm:grid-cols-[minmax(0,1fr)_7rem_9rem]">
-						<TextField
-							id="item-description"
-							label="Descripción"
-							bind:value={itemDescription}
-							error={descriptionError}
-							placeholder="Ej.: Diseño web"
-							counter={{ current: itemDescription.length, max: DESCRIPTION_MAX }}
-							onblur={() => (descriptionTouched = true)}
-							bind:inputEl={descriptionInput}
-							shakeKey={addShakeKey}
-						/>
-						<TextField
-							id="item-quantity"
-							label="Cantidad"
-							bind:value={itemQuantity}
-							error={quantityError}
-							inputmode="numeric"
-							placeholder="Ej.: 3"
-							onblur={() => (quantityTouched = true)}
-							shakeKey={addShakeKey}
-							inputClass="num text-right"
-						/>
-						<TextField
-							id="item-price"
-							label="Precio unitario"
-							bind:value={itemUnitPrice}
-							error={priceError}
-							inputmode="decimal"
-							placeholder="Ej.: 10,55"
-							onblur={() => (priceTouched = true)}
-							shakeKey={addShakeKey}
-							inputClass="num text-right"
-						/>
-					</div>
-					<div class="flex flex-wrap items-center justify-between gap-3">
-						<!-- Reserved slot for the item limit message: never shifts the button. -->
-						<p class="field-error mt-0" aria-live="polite">{itemLimitMessage ?? ''}</p>
-						<button type="submit" class="btn btn-primary w-full sm:w-auto">
-							<svg class="size-4" viewBox="0 0 16 16" aria-hidden="true">
-								<path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-							</svg>
-							Agregar ítem
-						</button>
-					</div>
-				</form>
+				<div class="mt-5">
+					<!-- WU3/S2: the add-item form moved into a dialog opened from a
+					     floating button; a hint under the table replaces the inline form. -->
+					<p class="text-[13px] text-fg-2" aria-live="polite">{itemLimitMessage ?? ''}</p>
+				</div>
 			</section>
 		</div>
 
@@ -1166,5 +1143,90 @@
 		</aside>
 	</div>
 </main>
+
+<!-- WU3/S2–S5: floating add button, visible near the items section, opens the
+     add-item form in a native <dialog> (focus trap + Esc come free). -->
+<button
+	type="button"
+	bind:this={addFabEl}
+	class="fixed bottom-6 right-6 z-40 flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white shadow-lg hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+	aria-haspopup="dialog"
+	onclick={openAddDialog}
+>
+	<svg class="size-4" viewBox="0 0 16 16" aria-hidden="true">
+		<path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+	</svg>
+	Agregar ítem
+</button>
+
+{#if addDialogOpen}
+	<dialog
+		open
+		aria-labelledby="add-heading"
+		class="rounded-[var(--radius-main)] border border-line bg-bg p-6 shadow-xl backdrop:bg-black/50"
+		onkeydown={(event) => {
+			// S5: Esc closes the dialog (non-modal `open` attribute has no built-in Esc).
+			if (event.key === 'Escape') closeAddDialog();
+		}}
+	>
+		<form
+			aria-labelledby="add-heading"
+			onsubmit={(event) => {
+				event.preventDefault();
+				handleAddItem();
+			}}
+		>
+			<h3 id="add-heading" class="eyebrow mb-3">Agregar ítem</h3>
+			<div class="grid gap-x-3 sm:grid-cols-[minmax(0,1fr)_7rem_9rem]">
+				<TextField
+					id="item-description"
+					label="Descripción"
+					bind:value={itemDescription}
+					error={descriptionError}
+					placeholder="Ej.: Diseño web"
+					counter={{ current: itemDescription.length, max: DESCRIPTION_MAX }}
+					onblur={() => (descriptionTouched = true)}
+					bind:inputEl={descriptionInput}
+					shakeKey={addShakeKey}
+				/>
+				<TextField
+					id="item-quantity"
+					label="Cantidad"
+					bind:value={itemQuantity}
+					error={quantityError}
+					inputmode="numeric"
+					placeholder="Ej.: 3"
+					onblur={() => (quantityTouched = true)}
+					shakeKey={addShakeKey}
+					inputClass="num text-right"
+				/>
+				<TextField
+					id="item-price"
+					label="Precio unitario"
+					bind:value={itemUnitPrice}
+					error={priceError}
+					inputmode="decimal"
+					placeholder="Ej.: 10,55"
+					onblur={() => (priceTouched = true)}
+					shakeKey={addShakeKey}
+					inputClass="num text-right"
+				/>
+			</div>
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<!-- Reserved slot for the item limit message: never shifts the button. -->
+				<p class="field-error mt-0" aria-live="polite">{itemLimitMessage ?? ''}</p>
+				<div class="flex gap-2">
+					<button type="button" class="btn" onclick={closeAddDialog}>Cancelar</button>
+					<button type="submit" class="btn btn-primary w-full sm:w-auto">
+						<svg class="size-4" viewBox="0 0 16 16" aria-hidden="true">
+							<path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+						</svg>
+						Agregar ítem
+					</button>
+				</div>
+			</div>
+		</form>
+	</dialog>
+{/if}
 
 <Toast text={toastText} seq={toastSeq} />
