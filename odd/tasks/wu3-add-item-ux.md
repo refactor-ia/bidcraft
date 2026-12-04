@@ -22,3 +22,4 @@ Selected in live 2026-12-04 from issue #3 (maintainer report, live 2026-11-06).
 - L1: Issue #3 finding (live 2026-11-06), recorded in roadmap v7 as WU3's first concrete case.
 - L2: Maintainer selected the floating-button approach (option 3) over sticky form (1) and relocating the form above the table (2), live 2026-12-04.
 - L3: TDD evidence (parent, observed live 2026-12-04): RED 3 failed (nextAddDialogOpen undefined) -> GREEN; suite 366/366; svelte-check 0 errors 0 warnings; build OK. Floating button (fixed bottom-right) + native `<dialog>` hosting the same fields; submit-valid closes + returns focus to the FAB; Esc/Cancelar close; invalid submit stays open with inline errors. Item limit message kept under the table.
+- L4: Slice boundary: feat/budget-not-found reached ~764 authored lines across 9 commits since main (WU1+WU2+WU3+docs). WU3's commit is its own review candidate; delivery shape (single PR vs chained) decided by maintainer when publishing.
