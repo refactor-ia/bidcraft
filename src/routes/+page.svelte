@@ -946,7 +946,15 @@
 			<section class="card" aria-labelledby="summary-heading">
 				<div class="mb-2 flex items-baseline justify-between gap-4">
 					<h2 id="summary-heading" class="card-title mb-0">Ítems</h2>
-					<span class="num text-[13px] text-fg-2">{items.length} {items.length === 1 ? 'ítem' : 'ítems'}</span>
+					<div class="flex items-center gap-3">
+						<span class="num text-[13px] text-fg-2">{items.length} {items.length === 1 ? 'ítem' : 'ítems'}</span>
+						<button type="button" bind:this={addFabEl} class="btn btn-primary" aria-haspopup="dialog" onclick={openAddDialog}>
+							<svg class="size-4" viewBox="0 0 16 16" aria-hidden="true">
+								<path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+							</svg>
+							Agregar ítem
+						</button>
+					</div>
 				</div>
 				<ItemsTable items={rows} onremove={handleRemoveItem} loading={parseBusy} />
 
@@ -1155,29 +1163,18 @@
 	</div>
 </main>
 
-<!-- WU3/S2–S5: floating add button, visible near the items section, opens the
-     add-item form in a native <dialog> (focus trap + Esc come free). -->
-<button
-	type="button"
-	bind:this={addFabEl}
-	class="fixed bottom-6 right-6 z-40 flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-white shadow-lg hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-	aria-haspopup="dialog"
-	onclick={openAddDialog}
->
-	<svg class="size-4" viewBox="0 0 16 16" aria-hidden="true">
-		<path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-	</svg>
-	Agregar ítem
-</button>
-
+<!-- WU3/S2 (L7): the add-item form opens as a side drawer from a button in
+     the Ítems header. Still a native <dialog> + showModal() underneath:
+     focus trap, Esc and ::backdrop come free; the drawer look is pure CSS. -->
 {#if addDialogOpen}
 	<dialog
 		bind:this={addDialogEl}
 		aria-labelledby="add-heading"
-		class="rounded-[var(--radius-main)] border border-line bg-bg p-6 shadow-xl backdrop:bg-black/50"
+		class="ml-auto mr-0 h-dvh max-h-dvh w-full max-w-md translate-x-0 rounded-none rounded-[var(--radius-main)] border-y-0 border-r-0 border-line bg-bg p-6 shadow-2xl backdrop:bg-black/50"
+		transition:fly={{ x: 480, duration: motionDuration(200) }}
 		onclose={() => {
 			// Native Esc (cancel event) also closes; keep state in sync and
-			// return focus to the floating button (S5).
+			// return focus to the header button (S5).
 			addDialogOpen = nextAddDialogOpen(addDialogOpen, 'close', false);
 			addFabEl?.focus();
 		}}

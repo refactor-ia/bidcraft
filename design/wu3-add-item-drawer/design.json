@@ -1,0 +1,10 @@
+{
+  "title": "WU3 — Form de agregar ítem como panel lateral",
+  "brief": "Tres direcciones para reemplazar el botón flotante + modal centrado del form Agregar ítem de BidCraft (issue #3, WU3). El usuario quiere un menú lateral o similar; el botón disparador vive en el header de la sección Ítems.",
+  "feature": "odd/tasks/wu3-add-item-ux.md",
+  "artboards": [
+    { "file": "01-classic-right-drawer.html", "title": "Drawer derecho clásico", "tradeoff": "Patrón lateral estándar (styleguide apps); tapa la columna derecha de la tabla en pantallas angostas", "width": 1440, "height": 900 },
+    { "file": "02-bottom-sheet.html", "title": "Bottom sheet anclado a la sección", "tradeoff": "Campos a mano del pulgar y tabla visible arriba; el panel flotante puede competir con el foco en la fila nueva", "width": 1440, "height": 900 },
+    { "file": "03-preview-drawer.html", "title": "Drawer con vista previa en vivo", "tradeoff": "Feedback rico (subtotal antes de confirmar); más altura de panel y un estado extra que mantener", "width": 1440, "height": 900 }
+  ]
+}
