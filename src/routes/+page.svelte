@@ -218,6 +218,7 @@
 	const itemLimitMessage = $derived(messageFor(validateItemLimit(items.length)));
 
 	function openAddDialog(): void {
+		if (addDialogOpen) return; // F5: double activation must not re-run showModal/focus
 		addDialogOpen = nextAddDialogOpen(addDialogOpen, 'open', false);
 		// Reopen pristine per the page invariant: draft VALUES survive a close,
 		// but the attempt/touched flags do not — otherwise reopening after an
@@ -231,6 +232,7 @@
 		// Svelte batches reactivity, so the dialog is not yet in the DOM when
 		// addDialogOpen flips — mount it before calling showModal().
 		setTimeout(() => {
+			if (addDialogEl?.open) return; // already modal from a prior activation
 			addDialogEl?.showModal();
 			descriptionInput?.focus();
 		}, 0);
@@ -267,8 +269,9 @@
 		descriptionTouched = false;
 		quantityTouched = false;
 		priceTouched = false;
+		addDialogEl?.close(); // F7: leave the top layer via close(), not unmount
 		addDialogOpen = nextAddDialogOpen(addDialogOpen, 'submit', true); // valid submit closes
-		// R3-001: focus AFTER the dialog unmounts — a synchronous focus blurs
+		// R3-001: focus AFTER the dialog is gone — a synchronous focus blurs
 		// the still-mounted input, re-firing its onblur and re-tainting the
 		// freshly reset descriptionTouched.
 		setTimeout(() => addFabEl?.focus(), 0);

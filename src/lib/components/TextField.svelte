@@ -48,6 +48,21 @@
 
 	const errorId = $derived(`${id}-error`);
 
+	// Shake replay WITHOUT remounting the input: incrementing shakeKey used to
+	// sit in a {#key} block, which destroyed the <input> and dropped focus and
+	// the caret to <body> on every invalid attempt (Cortex QA F6). Instead,
+	// restart the CSS animation by toggling it off and back on in the same
+	// frame — the class stays, the node never leaves the DOM.
+	let shakeReplay = $state(0);
+	let shakeOn = $state(false);
+	$effect(() => {
+		if (shakeKey > 0) {
+			shakeReplay = shakeKey;
+			shakeOn = false;
+			requestAnimationFrame(() => (shakeOn = true));
+		}
+	});
+
 	// Counter visibility thresholds scale with the limit: visible 40 chars
 	// before it, accent 20 before it, red at/over the limit.
 	const counterText = $derived.by(() => {
@@ -79,7 +94,6 @@
 			</span>
 		{/if}
 	</div>
-	{#key shakeKey}
 	<input
 		bind:this={inputEl}
 		bind:value
@@ -90,12 +104,11 @@
 		{autocomplete}
 		class="field-input {inputClass}"
 		class:field-input-error={error !== null && error !== ''}
-		class:shake={shakeKey > 0 && error !== null && error !== ''}
+		class:shake={shakeOn && error !== null && error !== ''}
 		aria-invalid={error ? 'true' : undefined}
 		aria-describedby={error ? errorId : undefined}
 		{onblur}
 	/>
-	{/key}
 	<!-- Reserved slot: always present so error text never shifts neighboring fields. -->
 	<p id={errorId} class="field-error" aria-live="polite">{error ?? ''}</p>
 </div>
