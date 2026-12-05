@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "chosen": "02-bottom-sheet.html",
+  "handoffs": {
+    "02-bottom-sheet.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-05T00:22:43.196Z",
+      "startedAt": "2026-12-05T00:22:57.561Z",
+      "implementedAt": "2026-12-05T00:24:18.624Z",
+      "feature": "odd/tasks/wu3-add-item-ux.md",
+      "previewUrl": "http://127.0.0.1:3100/"
+    }
+  }
+}

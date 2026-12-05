@@ -1163,15 +1163,17 @@
 	</div>
 </main>
 
-<!-- WU3/S2 (L7): the add-item form opens as a side drawer from a button in
-     the Ítems header. Still a native <dialog> + showModal() underneath:
-     focus trap, Esc and ::backdrop come free; the drawer look is pure CSS. -->
+<!-- WU3/S2 (L7-L8): the add-item form opens as a bottom sheet over the
+     Ítems section, per design/wu3-add-item-drawer/02-bottom-sheet.html.
+     Still a native <dialog> + showModal() underneath: focus trap, Esc and
+     ::backdrop come free; the sheet look is pure CSS on the dialog. -->
 {#if addDialogOpen}
 	<dialog
 		bind:this={addDialogEl}
 		aria-labelledby="add-heading"
-		class="ml-auto mr-0 h-dvh max-h-dvh w-full max-w-md translate-x-0 rounded-none rounded-[var(--radius-main)] border-y-0 border-r-0 border-line bg-bg p-6 shadow-2xl backdrop:bg-black/50"
-		transition:fly={{ x: 480, duration: motionDuration(200) }}
+		class="fixed bottom-4 left-1/2 w-[calc(min(45rem,100vw-4rem))] max-w-none -translate-x-1/2 rounded-[var(--radius-main)] border border-line bg-surface p-6 shadow-[0_-12px_48px_-12px_rgb(0_0_0/0.45)] backdrop:bg-black/50"
+		style="margin: 0; max-height: calc(100dvh - 2rem); overflow-y: auto;"
+		transition:fly={{ y: 48, duration: motionDuration(200) }}
 		onclose={() => {
 			// Native Esc (cancel event) also closes; keep state in sync and
 			// return focus to the header button (S5).
@@ -1181,13 +1183,26 @@
 	>
 		<form
 			aria-labelledby="add-heading"
+			class="grid gap-4"
 			onsubmit={(event) => {
 				event.preventDefault();
 				handleAddItem();
 			}}
 		>
-			<h3 id="add-heading" class="eyebrow mb-3">Agregar ítem</h3>
-			<div class="grid gap-x-3 sm:grid-cols-[minmax(0,1fr)_7rem_9rem]">
+			<div class="mb-1 flex items-center justify-between">
+				<h3 id="add-heading" class="card-title mb-0">Agregar ítem</h3>
+				<button
+					type="button"
+					class="btn-icon"
+					aria-label="Cerrar"
+					onclick={closeAddDialog}
+				>
+					<svg class="size-4" viewBox="0 0 16 16" aria-hidden="true">
+						<path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+					</svg>
+				</button>
+			</div>
+			<div class="grid grid-cols-[minmax(0,1fr)_7rem_9rem] gap-3 max-[560px]:grid-cols-1">
 				<TextField
 					id="item-description"
 					label="Descripción"
@@ -1224,10 +1239,10 @@
 			</div>
 			<div class="flex flex-wrap items-center justify-between gap-3">
 				<!-- Reserved slot for the item limit message: never shifts the button. -->
-				<p class="field-error mt-0" aria-live="polite">{itemLimitMessage ?? ''}</p>
-				<div class="flex gap-2">
+				<p class="field-hint mt-0" aria-live="polite">{itemLimitMessage ?? ''}</p>
+				<div class="flex gap-3">
 					<button type="button" class="btn" onclick={closeAddDialog}>Cancelar</button>
-					<button type="submit" class="btn btn-primary w-full sm:w-auto">
+					<button type="submit" class="btn btn-primary">
 						<svg class="size-4" viewBox="0 0 16 16" aria-hidden="true">
 							<path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
 						</svg>
