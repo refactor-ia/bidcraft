@@ -146,6 +146,7 @@
 	// WU3: the add-item form lives in a <dialog> opened from a floating
 	// button, so it is reachable without scrolling past the loaded rows.
 	let addDialogOpen = $state(false);
+	let addDialogEl: HTMLDialogElement | null = $state(null);
 	let addFabEl: HTMLButtonElement | null = $state(null);
 
 	// --- Reward layer: toast, confetti, copy-to-clipboard -------------------
@@ -218,12 +219,19 @@
 
 	function openAddDialog(): void {
 		addDialogOpen = nextAddDialogOpen(addDialogOpen, 'open', false);
-		// Native <dialog> handles focus trapping; focus the first field once open.
-		setTimeout(() => descriptionInput?.focus(), 0);
+		// showModal() (not the static open attribute) gives a real modal:
+		// centered position, ::backdrop, native Esc and focus trap (R3-002).
+		// Svelte batches reactivity, so the dialog is not yet in the DOM when
+		// addDialogOpen flips — mount it before calling showModal().
+		setTimeout(() => {
+			addDialogEl?.showModal();
+			descriptionInput?.focus();
+		}, 0);
 	}
 
 	function closeAddDialog(): void {
 		addDialogOpen = nextAddDialogOpen(addDialogOpen, 'close', false);
+		addDialogEl?.close();
 		addFabEl?.focus(); // S5: return focus to the floating button
 	}
 
@@ -1164,12 +1172,14 @@
 
 {#if addDialogOpen}
 	<dialog
-		open
+		bind:this={addDialogEl}
 		aria-labelledby="add-heading"
 		class="rounded-[var(--radius-main)] border border-line bg-bg p-6 shadow-xl backdrop:bg-black/50"
-		onkeydown={(event) => {
-			// S5: Esc closes the dialog (non-modal `open` attribute has no built-in Esc).
-			if (event.key === 'Escape') closeAddDialog();
+		onclose={() => {
+			// Native Esc (cancel event) also closes; keep state in sync and
+			// return focus to the floating button (S5).
+			addDialogOpen = nextAddDialogOpen(addDialogOpen, 'close', false);
+			addFabEl?.focus();
 		}}
 	>
 		<form

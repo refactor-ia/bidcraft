@@ -30,3 +30,4 @@ Selected in live 2026-12-04 from issue #3 (maintainer report, live 2026-11-06).
   - R2-settimeout-unexplained (SUGGESTION): the deferred focus in openAddDialog lacks a comment naming the timing constraint (dialog not yet in DOM).
   - R3-002 (WARNING): dialog uses the static open attribute, not showModal(): no focus trap, Esc only works while focus is inside the dialog.
   - R3-003 (WARNING): tests cover only the pure helper; no DOM-level test proves the T1 journey (button opens dialog, focus moves, Esc closes).
+- L6: Maintainer reported the dialog "quedó raro" (screenshot, live 2026-12-04); diagnosis matched advisory R3-002: the static `open` attribute rendered a non-modal dialog (not centered, no backdrop). Fixed: `showModal()` with bind:this + onclose state sync (Esc native, focus trap, ::backdrop applies); the manual Escape keydown handler was removed. Suite 366/366, svelte-check 0, build OK. Advisory R3-002 resolved by this change.
