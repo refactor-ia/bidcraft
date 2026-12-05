@@ -169,8 +169,6 @@ Issue #3 resolved: the add-item form now lives in a native dialog opened from a 
 
 | Group | Candidate | Condition for considering it |
 |---|---|---|
-| E1 | WU2 — Different checks answer different questions: contrast domain/API evidence with a UI or PDF journey | Choose only after WU1 if it adds a distinct learning outcome; no defect is presumed. |
-
 | E3 — Verify limits and recovery | WU4 — Failure of an external dependency | Approve the scenario and real external effects separately; earlier gateway measurements are historical examples only. |
 | E3 — Verify limits and recovery | WU5 — Restore, not merely back up | Define a disposable restoration exercise and expected data before any execution. |
 
@@ -183,6 +181,14 @@ E2/E3 and WU2–WU5 are candidates, not commitments or contribution-ready work. 
 - Technical acceptance requires the agreed checks, review and human decision. Didactic closure may preserve an unresolved problem without claiming a verified implementation.
 - At live closing, use the evidence to select or propose the next unit; do not automatically promote candidates or create issues.
 - Local planning preparation: [roadmap planning work unit](roadmap-aprendizaje.md). No remote index, milestone, epic or PR was created by this revision. Creating the Cortex-style living index issue requires a separate publishing decision; until then this local document is the coordination record.
+
+
+### v9 (correction of current state, live 2026-12-04)
+
+- Proposal marker: CORRECTION — maintainer asked to close issue #3 and fix the roadmap's stale WU3/WU2 state. No new units claimed; earlier revisions stay as historical records.
+- Issue #3 closed on GitHub (resolved by WU3). Correction of the v7 record's current reading: WU3's final shape is a **bottom sheet** (artboard 02 of design/wu3-add-item-drawer/), not the floating button recorded when v7 was written mid-iteration; commits f9037dd..f51f4e1 on feat/budget-not-found, review-f3908b582459a373 approved, maintainer accepted visually. WU3 is closed: not a candidate, not pending.
+- WU2 is likewise closed (implemented, reviewed, maintainer-accepted in live 2026-11-07); removed from v7's not-prioritized table, which listed it in error.
+- Open work: issue #2 (WU6 scaling session candidate) and issue #1 (WU1 review advisories). Delivery of the feat/budget-not-found branch (~1270 lines, WU1–WU3) and the innit-test deploy remain maintainer decisions.
 
 
 ### v5 (approved live environment access plan, append-only)
