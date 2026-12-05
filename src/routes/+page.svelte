@@ -143,8 +143,8 @@
 	let priceTouched = $state(false);
 	let descriptionInput = $state<HTMLInputElement>();
 	let addShakeKey = $state(0);
-	// WU3: the add-item form lives in a <dialog> opened from a floating
-	// button, so it is reachable without scrolling past the loaded rows.
+	// WU3: the add-item form lives in a <dialog> opened from the section
+	// header button, so it is reachable without scrolling past the loaded rows.
 	let addDialogOpen = $state(false);
 	let addDialogEl: HTMLDialogElement | null = $state(null);
 	let addFabEl: HTMLButtonElement | null = $state(null);
@@ -219,6 +219,13 @@
 
 	function openAddDialog(): void {
 		addDialogOpen = nextAddDialogOpen(addDialogOpen, 'open', false);
+		// Reopen pristine per the page invariant: draft VALUES survive a close,
+		// but the attempt/touched flags do not — otherwise reopening after an
+		// invalid submit shows errors on an untouched form (QA F3).
+		itemAttempted = false;
+		descriptionTouched = false;
+		quantityTouched = false;
+		priceTouched = false;
 		// showModal() (not the static open attribute) gives a real modal:
 		// centered position, ::backdrop, native Esc and focus trap (R3-002).
 		// Svelte batches reactivity, so the dialog is not yet in the DOM when
@@ -232,7 +239,7 @@
 	function closeAddDialog(): void {
 		addDialogOpen = nextAddDialogOpen(addDialogOpen, 'close', false);
 		addDialogEl?.close();
-		addFabEl?.focus(); // S5: return focus to the floating button
+		addFabEl?.focus(); // S5: return focus to the section-header add button
 	}
 
 	function handleAddItem(): void {
@@ -272,7 +279,10 @@
 		resetSaveFeedback();
 		items.splice(index, 1);
 		rowKeys.splice(index, 1);
-		descriptionInput?.focus(); // the removed button is gone; land focus on a usable field
+		// The add form's input only exists while the dialog is open (inert
+		// here), so land focus on the always-mounted header button instead —
+		// focus would otherwise fall to <body> (QA F4).
+		addFabEl?.focus();
 	}
 
 	// --- Parse stream (natural language → items) and saved budgets ----------
@@ -948,7 +958,7 @@
 					<h2 id="summary-heading" class="card-title mb-0">Ítems</h2>
 					<div class="flex items-center gap-3">
 						<span class="num text-[13px] text-fg-2">{items.length} {items.length === 1 ? 'ítem' : 'ítems'}</span>
-						<button type="button" bind:this={addFabEl} class="btn btn-primary" aria-haspopup="dialog" onclick={openAddDialog}>
+						<button type="button" bind:this={addFabEl} class="btn btn-primary" aria-haspopup="dialog" aria-expanded={addDialogOpen} onclick={openAddDialog}>
 							<svg class="size-4" viewBox="0 0 16 16" aria-hidden="true">
 								<path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
 							</svg>
@@ -1164,7 +1174,8 @@
 </main>
 
 <!-- WU3/S2 (L7-L8): the add-item form opens as a bottom sheet over the
-     Ítems section, per design/wu3-add-item-drawer/02-bottom-sheet.html.
+     Ítems section, opened from the header button (not a floating button),
+     per design/wu3-add-item-drawer/02-bottom-sheet.html.
      Still a native <dialog> + showModal() underneath: focus trap, Esc and
      ::backdrop come free; the sheet look is pure CSS on the dialog. -->
 {#if addDialogOpen}
@@ -1172,7 +1183,7 @@
 		bind:this={addDialogEl}
 		aria-labelledby="add-heading"
 		class="fixed bottom-4 left-1/2 w-[calc(min(45rem,100vw-4rem))] max-w-none -translate-x-1/2 rounded-[var(--radius-main)] border border-line bg-surface p-6 shadow-[0_-12px_48px_-12px_rgb(0_0_0/0.45)] backdrop:bg-black/50"
-		style="margin: 0; max-height: calc(100dvh - 2rem); overflow-y: auto;"
+		style="margin: 0; top: auto; max-height: calc(100dvh - 2rem); overflow-y: auto;"
 		transition:fly={{ y: 48, duration: motionDuration(200) }}
 		onclose={() => {
 			// Native Esc (cancel event) also closes; keep state in sync and
